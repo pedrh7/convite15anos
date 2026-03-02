@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>15 Anos - Flávia Rayane</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="imagens/fundo.png" type="image/png">
+</head>
+<body>
+
+  <!-- Partículas mágicas -->
+  <div id="particles"></div>
+
+  <!-- Objetos flutuantes -->
+  <div id="wonderland-objects"></div>
+
+  <!-- Tela de abertura -->
+  <div id="opening">
+    <div class="opening-content">
+      <h1>Você está atrasado...</h1>
+      <p>Mas ainda há tempo para algo inesquecível ✨</p>
+      <button onclick="enterSite()">Entrar no País das Maravilhas 🎩</button>
+    </div>
+  </div>
+
+  <!-- Conteúdo principal -->
+  <div id="mainContent" style="display:none;">
+    <audio id="bgMusic" loop preload="auto">
+      <source src="musica.mp3" type="audio/mp3">
+    </audio>
+
+    <section class="hero">
+      <img src="imagens/fundo.png" class="hero-bg">
+      <h2 class="reveal">Flávia Rayane</h2>
+      <p class="subtitle reveal">24 de Outubro • Manga - MG</p>
+    </section>
+
+    <section class="countdown-section reveal">
+      <div class="countdown-box">
+        <h3>Faltam</h3>
+        <div id="timer">
+          <div class="time-block"><span id="days">00</span><span>DIAS</span></div>
+          <div class="time-block"><span id="hours">00</span><span>HORAS</span></div>
+          <div class="time-block"><span id="minutes">00</span><span>MINUTOS</span></div>
+          <div class="time-block"><span id="seconds">00</span><span>SEGUNDOS</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="buttons reveal">
+      <a href="https://wa.me/55SEUNUMERO" target="_blank" class="btn">
+        Confirmar Presença
+      </a>
+    </section>
+  </div>
+
+  <div id="tunnel"></div>
+  <script src="script.js"></script>
+</body>
+</html>
