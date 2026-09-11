@@ -1,121 +1,135 @@
-// Entrar no site
-function enterSite(){
-  const opening=document.getElementById("opening");
-  const main=document.getElementById("mainContent");
-  const tunnel=document.getElementById("tunnel");
-  const music=document.getElementById("bgMusic");
+const EVENT_DATE = new Date(2026, 9, 24, 19, 0, 0);
+const MUSIC_VOLUME = 0.38;
 
-  opening.style.display="none";
-  tunnel.style.display="block";
-  startTunnel();
+const opening = document.getElementById("opening");
+const enterButton = document.getElementById("enterButton");
+const portal = document.getElementById("portal");
+const mainContent = document.getElementById("mainContent");
+const music = document.getElementById("bgMusic");
+const musicButton = document.getElementById("musicButton");
 
-  setTimeout(()=>{
-    tunnel.style.display="none";
-    main.style.display="block";
-    startCinematicReveal();
+function createParticles() {
+  const container = document.getElementById("particles");
+  const amount = window.innerWidth <= 600 ? 28 : 48;
 
-    if(music){
-      music.volume=0;
-      music.play();
-      let vol=0;
-      const fade=setInterval(()=>{
-        if(vol<0.4){vol+=0.02; music.volume=vol;}else clearInterval(fade);
-      },200);
+  for (let i = 0; i < amount; i++) {
+    const particle = document.createElement("span");
+    particle.className = "particle";
+    particle.style.left = Math.random() * 100 + "vw";
+    particle.style.animationDuration = 7 + Math.random() * 9 + "s";
+    particle.style.animationDelay = -Math.random() * 12 + "s";
+    container.appendChild(particle);
+  }
+}
+
+function startMusic() {
+  if (!music) return;
+
+  music.volume = 0;
+
+  const promise = music.play();
+
+  if (promise) {
+    promise.catch(() => {
+      musicButton.classList.add("paused");
+    });
+  }
+
+  let volume = 0;
+  const fade = setInterval(() => {
+    volume += 0.025;
+    music.volume = Math.min(volume, MUSIC_VOLUME);
+
+    if (volume >= MUSIC_VOLUME) {
+      clearInterval(fade);
     }
-  },3000);
+  }, 80);
 }
 
-// Tunnel 3D
-function startTunnel(){
-  const tunnel=document.getElementById("tunnel");
-  tunnel.innerHTML="";
-  for(let i=0;i<50;i++){
-    const ring=document.createElement("div");
-    ring.className="tunnel-ring";
-    const speed=4-i*0.05;
-    ring.style.animationDuration=speed+"s";
-    ring.style.animationDelay=i*0.06+"s";
-    ring.style.opacity=1-i*0.015;
-    tunnel.appendChild(ring);
+function enterSite() {
+  enterButton.disabled = true;
+  portal.classList.add("active");
+
+  startMusic();
+
+  setTimeout(() => {
+    opening.classList.add("hide");
+    mainContent.hidden = false;
+    portal.classList.remove("active");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "instant"
+    });
+
+    setupReveal();
+  }, 2200);
+}
+
+function setupReveal() {
+  const elements = document.querySelectorAll(".reveal");
+
+  if (!("IntersectionObserver" in window)) {
+    elements.forEach(el => el.classList.add("visible"));
+    return;
   }
-}
 
-// Reveal
-function startCinematicReveal(){
-  document.querySelectorAll(".reveal").forEach((el,index)=>{
-    setTimeout(()=>{el.classList.add("active");}, index*400);
-  });
-}
-
-// Partículas
-function createParticles(){
-  const container=document.getElementById("particles");
-  if(!container)return;
-  for(let i=0;i<40;i++){
-    const p=document.createElement("div");
-    p.className="particle";
-    p.style.left=Math.random()*100+"vw";
-    p.style.animationDuration=(6+Math.random()*6)+"s";
-    p.style.animationDelay=Math.random()*5+"s";
-    container.appendChild(p);
-  }
-}
-window.addEventListener("load",createParticles);
-
-// Objetos flutuantes
-const wonderImages=[
-  "imagens/card1.png",
-  "imagens/card2.png",
-  "imagens/whatch.png",
-  "imagens/key.png",
-  "imagens/teacup1.png",
-  "imagens/teacup2.png"
-];
-function createWonderObject(){
-  const container=document.getElementById("wonderland-objects");
-  const img=document.createElement("img");
-  img.src=wonderImages[Math.floor(Math.random()*wonderImages.length)];
-  img.className="wonder-object";
-  img.style.left=Math.random()*80+"vw";
-  const size=30+Math.random()*50;
-  img.style.width=size+"px";
-  img.style.height="auto";
-  const duration=10+Math.random()*10;
-  img.style.animationDuration=duration+"s";
-  container.appendChild(img);
-  setTimeout(()=>{img.remove();},duration*1000);
-}
-setInterval(createWonderObject,1800);
-
-// Contagem regressiva em bloco
-function startCountdown(targetDateStr){
-  const daysEl=document.getElementById("days");
-  const hoursEl=document.getElementById("hours");
-  const minutesEl=document.getElementById("minutes");
-  const secondsEl=document.getElementById("seconds");
-  const targetDate=new Date(targetDateStr).getTime();
-
-  function updateCountdown(){
-    const now=new Date().getTime();
-    const distance=targetDate-now;
-    if(distance<0){
-      daysEl.innerHTML="00"; hoursEl.innerHTML="00"; minutesEl.innerHTML="00"; secondsEl.innerHTML="00";
-      clearInterval(interval); return;
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.14
     }
-    const days=Math.floor(distance/(1000*60*60*24));
-    const hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
-    const minutes=Math.floor((distance%(1000*60*60))/(1000*60));
-    const seconds=Math.floor((distance%(1000*60))/1000);
+  );
 
-    daysEl.innerHTML=days.toString().padStart(2,'0');
-    hoursEl.innerHTML=hours.toString().padStart(2,'0');
-    minutesEl.innerHTML=minutes.toString().padStart(2,'0');
-    secondsEl.innerHTML=seconds.toString().padStart(2,'0');
-  }
-
-  updateCountdown();
-  const interval=setInterval(updateCountdown,1000);
+  elements.forEach(el => observer.observe(el));
 }
 
-// Inicializa contagem para 24 de Outubro
-window.addEventListener("load",()=>{ startCountdown("2026-10-24T00:00:00"); });
+function updateCountdown() {
+  const distance = EVENT_DATE - new Date();
+
+  if (distance <= 0) {
+    setTime("days", 0);
+    setTime("hours", 0);
+    setTime("minutes", 0);
+    setTime("seconds", 0);
+    return;
+  }
+
+  const days = Math.floor(distance / 86400000);
+  const hours = Math.floor((distance / 3600000) % 24);
+  const minutes = Math.floor((distance / 60000) % 60);
+  const seconds = Math.floor((distance / 1000) % 60);
+
+  setTime("days", days);
+  setTime("hours", hours);
+  setTime("minutes", minutes);
+  setTime("seconds", seconds);
+}
+
+function setTime(id, value) {
+  document.getElementById(id).textContent = String(value).padStart(2, "0");
+}
+
+enterButton.addEventListener("click", enterSite);
+
+musicButton.addEventListener("click", () => {
+  if (music.paused) {
+    music.play();
+    music.volume = MUSIC_VOLUME;
+    musicButton.classList.remove("paused");
+  } else {
+    music.pause();
+    musicButton.classList.add("paused");
+  }
+});
+
+createParticles();
+updateCountdown();
+setInterval(updateCountdown, 1000);
